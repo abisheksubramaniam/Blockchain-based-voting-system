@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Election Results - Secure Digital Voting System{% endblock %}
+
+{% block content %}
+<div class="results-page">
+    <div class="container">
+        <div class="results-header">
+            <h1><i class="fas fa-chart-bar"></i> Election Results</h1>
+            {% if results %}
+            <p>Official results for <strong>{{ results.election_title }}</strong></p>
+            {% endif %}
+        </div>
+        
+        {% if error %}
+        <div class="results-error">
+            <div class="error-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h2>Results Not Available</h2>
+            <p>{{ error }}</p>
+            {% if election.status == 'open' %}
+            <p class="hint">The election is still in progress. Results will be available after the election is closed.</p>
+            {% endif %}
+        </div>
+        {% elif results %}
+        
+        <!-- Results Summary Cards -->
+        <div class="results-summary">
+            <div class="summary-card">
+                <div class="summary-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="summary-data">
+                    <span class="summary-value">{{ results.total_registered_voters }}</span>
+                    <span class="summary-label">Registered Voters</span>
+                </div>
+            </div>
+            
+            <div class="summary-card">
+                <div class="summary-icon">
+                    <i class="fas fa-vote-yea"></i>
+                </div>
+                <div class="summary-data">
+                    <span class="summary-value">{{ results.total_votes_cast }}</span>
+                    <span class="summary-label">Votes Cast</span>
+                </div>
+            </div>
+            
+            <div class="summary-card">
+                <div class="summary-icon">
+                    <i class="fas fa-percentage"></i>
+                </div>
+                <div class="summary-data">
+                    <span class="summary-value">{{ results.voter_turnout_percentage }}%</span>
+                    <span class="summary-label">Voter Turnout</span>
+                </div>
+            </div>
+            
+            <div class="summary-card">
+                <div class="summary-icon {% if audit.passed %}success{% else %}error{% endif %}">
+                    <i class="fas fa-{% if audit.passed %}shield-alt{% else %}exclamation-triangle{% endif %}"></i>
+                </div>
+                <div class="summary-data">
+                    <span class="summary-value {% if audit.passed %}text-success{% else %}text-error{% endif %}">
+                        {% if audit.passed %}VERIFIED{% else %}COMPROMISED{% endif %}
+                    </span>
+                    <span class="summary-label">Blockchain Integrity</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Winner Section -->
+        {% if results.winner %}
+        <div class="winner-section">
+            <div class="winner-card">
+                <div class="winner-trophy">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="winner-info">
+                    <h2>🏆 Winner</h2>
+                    <h3>{{ results.winner.name }}</h3>
+                    <p class="winner-party">{{ results.winner.party }}</p>
+                    <p class="winner-votes">{{ results.winner.votes }} votes ({{ results.winner.percentage }}%)</p>
+                </div>
+            </div>
+        </div>
+        {% elif results.is_tie %}
+        <div class="tie-section">
+            <div class="tie-card">
+                <div class="tie-icon">
+                    <i class="fas fa-balance-scale"></i>
+                </div>
+                <h2>⚖️ Election Result: TIE</h2>
+                <p>The election has ended in a tie between:</p>
+                <ul class="tie-list">
+                    {% for candidate in results.tie_candidates %}
+                    <li>{{ candidate }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Results Table -->
+        <div class="results-table-container">
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Candidate</th>
+                        <th>Party</th>
+                        <th>Votes</th>
+                        <th>Percentage</th>
+                        <th>Visual</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for candidate in results.results %}
+                    <tr class="{% if loop.first %}winner-row{% endif %}">
+                        <td class="rank">#{{ loop.index }}</td>
+                        <td class="candidate-name">{{ candidate.name }}</td>
+                        <td class="party">{{ candidate.party }}</td>
+                        <td class="votes">{{ candidate.votes }}</td>
+                        <td class="percentage">{{ candidate.percentage }}%</td>
+                        <td class="visual">
+                            <div class="vote-bar">
+                                <div class="vote-bar-fill" style="width: {{ candidate.percentage }}%"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Integrity Info -->
+        <div class="integrity-section">
+            <div class="integrity-card">
+                <h3><i class="fas fa-shield-alt"></i> Blockchain Integrity</h3>
+                <div class="integrity-details">
+                    <p><strong>Audit Status:</strong> 
+                        <span class="{% if audit.passed %}text-success{% else %}text-error{% endif %}">
+                            {{ audit.verdict }}
+                        </span>
+                    </p>
+                    <p><strong>Total Blocks:</strong> {{ audit.total_blocks }}</p>
+                    <p><strong>Total Votes:</strong> {{ audit.total_votes }}</p>
+                    <p><strong>Results Hash:</strong> <code>{{ results.results_integrity_hash[:32] }}...</code></p>
+                </div>
+                {% if audit.issues %}
+                <div class="integrity-issues">
+                    <h4>⚠️ Issues Found:</h4>
+                    <ul>
+                        {% for issue in audit.issues %}
+                        <li>{{ issue }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% else %}
+        <div class="no-results">
+            <div class="no-results-icon">
+                <i class="fas fa-chart-pie"></i>
+            </div>
+            <h2>No Results Yet</h2>
+            <p>The election results will be available after the election is closed and tallied.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

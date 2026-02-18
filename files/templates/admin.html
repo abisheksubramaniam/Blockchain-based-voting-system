@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Secure Digital Voting System{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    <div class="container">
+        <div class="admin-header">
+            <h1><i class="fas fa-cogs"></i> Admin Dashboard</h1>
+            <p>Manage elections, candidates, and view system status</p>
+        </div>
+        
+        {% if message %}
+        <div class="message success">
+            <i class="fas fa-check-circle"></i> {{ message }}
+        </div>
+        {% endif %}
+        
+        {% if error %}
+        <div class="message error">
+            <i class="fas fa-exclamation-circle"></i> {{ error }}
+        </div>
+        {% endif %}
+        
+        <!-- Status Overview -->
+        <div class="admin-overview">
+            <div class="overview-card">
+                <div class="overview-icon">
+                    <i class="fas fa-{% if election.status == 'open' %}check-circle success{% elif election.status == 'closed' %}times-circle closed{% else %}clock-circle pending{% endif %}"></i>
+                </div>
+                <div class="overview-info">
+                    <h3>Election Status</h3>
+                    <p class="status-badge status-{{ election.status }}">{{ election.status|upper }}</p>
+                </div>
+            </div>
+            
+            <div class="overview-card">
+                <div class="overview-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="overview-info">
+                    <h3>Registered Voters</h3>
+                    <p class="stat-value">{{ voters|length }}</p>
+                </div>
+            </div>
+            
+            <div class="overview-card">
+                <div class="overview-icon">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="overview-info">
+                    <h3>Candidates</h3>
+                    <p class="stat-value">{{ election.candidates|length }}</p>
+                </div>
+            </div>
+            
+            <div class="overview-card">
+                <div class="overview-icon {% if audit.passed %}success{% else %}error{% endif %}">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="overview-info">
+                    <h3>Blockchain</h3>
+                    <p class="stat-value">{% if audit.passed %}Verified{% else %}Issues{% endif %}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Admin Actions -->
+        <div class="admin-grid">
+            <!-- Create Election -->
+            <div class="admin-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-plus-circle"></i> Create Election</h3>
+                </div>
+                <form method="POST" action="{{ url_for('admin') }}">
+                    <input type="hidden" name="action" value="create_election">
+                    <div class="form-group">
+                        <label>Election Title</label>
+                        <input type="text" name="title" placeholder="e.g., National Election 2024" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea name="description" placeholder="Brief description of the election"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Create Election</button>
+                </form>
+            </div>
+            
+            <!-- Add Candidate -->
+            <div class="admin-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-user-plus"></i> Add Candidate</h3>
+                </div>
+                <form method="POST" action="{{ url_for('admin') }}">
+                    <input type="hidden" name="action" value="add_candidate">
+                    <div class="form-group">
+                        <label>Candidate Name</label>
+                        <input type="text" name="candidate_name" placeholder="e.g., John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Party</label>
+                        <input type="text" name="party" placeholder="e.g., Progressive Party" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Manifesto</label>
+                        <textarea name="manifesto" placeholder="Candidate's key policies"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Candidate</button>
+                </form>
+            </div>
+            
+            <!-- Election Controls -->
+            <div class="admin-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-sliders-h"></i> Election Controls</h3>
+                </div>
+                <div class="control-buttons">
+                    <form method="POST" action="{{ url_for('admin') }}">
+                        <input type="hidden" name="action" value="open_election">
+                        <button type="submit" class="btn btn-success btn-block" 
+                                {% if election.status != 'setup' %}disabled{% endif %}>
+                            <i class="fas fa-lock-open"></i> Open Election
+                        </button>
+                    </form>
+                    
+                    <form method="POST" action="{{ url_for('admin') }}">
+                        <input type="hidden" name="action" value="close_election">
+                        <button type="submit" class="btn btn-warning btn-block"
+                                {% if election.status != 'open' %}disabled{% endif %}>
+                            <i class="fas fa-lock"></i> Close Election
+                        </button>
+                    </form>
+                    
+                    <form method="POST" action="{{ url_for('admin') }}">
+                        <input type="hidden" name="action" value="tally">
+                        <button type="submit" class="btn btn-info btn-block"
+                                {% if election.status != 'closed' %}disabled{% endif %}>
+                            <i class="fas fa-calculator"></i> Tally Results
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Reset -->
+            <div class="admin-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-trash-alt"></i> Reset System</h3>
+                </div>
+                <div class="warning-box">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p><strong>Warning:</strong> This will delete all election data, voters, and votes. This action cannot be undone.</p>
+                </div>
+                <form method="POST" action="{{ url_for('admin') }}" onsubmit="return confirm('Are you sure you want to reset the entire system? This cannot be undone!');">
+                    <input type="hidden" name="action" value="reset_election">
+                    <button type="submit" class="btn btn-danger btn-block">
+                        <i class="fas fa-trash"></i> Reset Everything
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Current Data -->
+        <div class="admin-tables">
+            <!-- Candidates List -->
+            <div class="data-table-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-user-tie"></i> Candidates</h3>
+                </div>
+                {% if election.candidates %}
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Party</th>
+                            <th>Manifesto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for candidate in election.candidates %}
+                        <tr>
+                            <td><code>{{ candidate.candidate_id }}</code></td>
+                            <td>{{ candidate.name }}</td>
+                            <td>{{ candidate.party }}</td>
+                            <td>{{ candidate.manifesto[:50] }}...</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="no-data">No candidates added yet.</p>
+                {% endif %}
+            </div>
+            
+            <!-- Voters List -->
+            <div class="data-table-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-users"></i> Registered Voters</h3>
+                </div>
+                {% if voters %}
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Voter ID</th>
+                            <th>Name</th>
+                            <th>Registered At</th>
+                            <th>Has Voted</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for voter in voters %}
+                        <tr>
+                            <td><code>{{ voter.voter_id }}</code></td>
+                            <td>{{ voter.name }}</td>
+                            <td>{{ voter.registered_at[:10] }}</td>
+                            <td>
+                                {% if voter.has_voted %}
+                                <span class="badge badge-success">Voted</span>
+                                {% else %}
+                                <span class="badge badge-pending">Pending</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="no-data">No voters registered yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

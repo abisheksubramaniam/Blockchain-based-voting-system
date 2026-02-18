@@ -1,0 +1,39 @@
+{
+  "status": "success",
+  "election_title": "National Election 2024",
+  "tallied_at": "2026-02-18T04:52:41.620156",
+  "total_registered_voters": 5,
+  "total_votes_cast": 5,
+  "voter_turnout_percentage": 100.0,
+  "results": [
+    {
+      "candidate_id": "18391DBE",
+      "name": "Priya Sharma",
+      "party": "Progressive Party",
+      "votes": 2,
+      "percentage": 40.0
+    },
+    {
+      "candidate_id": "DD7D9848",
+      "name": "Rahul Verma",
+      "party": "National Front",
+      "votes": 2,
+      "percentage": 40.0
+    },
+    {
+      "candidate_id": "17FAA7D3",
+      "name": "Sunita Rao",
+      "party": "Green Alliance",
+      "votes": 1,
+      "percentage": 20.0
+    }
+  ],
+  "winner": null,
+  "is_tie": true,
+  "tie_candidates": [
+    "Priya Sharma",
+    "Rahul Verma"
+  ],
+  "results_integrity_hash": "f0a744b7075c0ccf3c4ddcf393131fa5c867501381989ae351b2fb0051e3e595",
+  "blockchain_integrity": "VERIFIED"
+}

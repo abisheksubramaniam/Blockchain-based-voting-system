@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Secure Digital Voting System{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="container">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="auth-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h1>Register to Vote</h1>
+                    <p>Create your voter account</p>
+                </div>
+                
+                <form id="registerForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="name">
+                            <i class="fas fa-user"></i> Full Name
+                        </label>
+                        <input type="text" 
+                               id="name" 
+                               name="name" 
+                               placeholder="Enter your full name"
+                               required
+                               pattern="^[A-Za-z\s]{3,50}$"
+                               title="Name should be 3-50 characters, letters only">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="voter_id">
+                            <i class="fas fa-id-card"></i> Voter ID
+                        </label>
+                        <input type="text" 
+                               id="voter_id" 
+                               name="voter_id" 
+                               placeholder="Enter your Voter ID (6-12 alphanumeric)"
+                               required
+                               pattern="^[A-Z0-9]{6,12}$"
+                               title="Voter ID must be 6-12 uppercase alphanumeric characters"
+                               autocomplete="username">
+                        <small class="form-hint">6-12 uppercase alphanumeric characters</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">
+                            <i class="fas fa-lock"></i> Password
+                        </label>
+                        <div class="password-input">
+                            <input type="password" 
+                                   id="password" 
+                                   name="password" 
+                                   placeholder="Enter your password"
+                                   required
+                                   minlength="8"
+                                   autocomplete="new-password">
+                            <button type="button" class="toggle-password" onclick="togglePassword()">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <small class="form-hint">Minimum 8 characters</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirm_password">
+                            <i class="fas fa-lock"></i> Confirm Password
+                        </label>
+                        <input type="password" 
+                               id="confirm_password" 
+                               name="confirm_password" 
+                               placeholder="Confirm your password"
+                               required
+                               autocomplete="new-password">
+                    </div>
+                    
+                    <div id="message" class="message"></div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-user-plus"></i> Register
+                    </button>
+                </form>
+                
+                <div class="auth-footer">
+                    <p>Already registered? <a href="{{ url_for('login') }}">Login here</a></p>
+                </div>
+                
+                <div class="auth-info">
+                    <p><i class="fas fa-shield-alt"></i> Your information is encrypted and secure</p>
+                </div>
+            </div>
+            
+            <div class="auth-visual">
+                <div class="visual-content">
+                    <i class="fas fa-user-shield"></i>
+                    <h3>Your Voice Matters</h3>
+                    <p>Register now to participate in the democratic process</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePassword() {
+    const passwordInput = document.getElementById('password');
+    const toggleBtn = document.querySelector('.toggle-password i');
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleBtn.classList.remove('fa-eye');
+        toggleBtn.classList.add('fa-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        toggleBtn.classList.remove('fa-eye-slash');
+        toggleBtn.classList.add('fa-eye');
+    }
+}
+
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const name = document.getElementById('name').value;
+    const voterId = document.getElementById('voter_id').value;
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    const messageDiv = document.getElementById('message');
+    
+    if (password !== confirmPassword) {
+        messageDiv.className = 'message error';
+        messageDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Passwords do not match!';
+        return;
+    }
+    
+    fetch('/register', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            name: name,
+            voter_id: voterId,
+            password: password
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            messageDiv.className = 'message success';
+            messageDiv.innerHTML = '<i class="fas fa-check-circle"></i> Registration successful! Redirecting to login...';
+            
+            setTimeout(() => {
+                window.location.href = '/login';
+            }, 1500);
+        } else {
+            messageDiv.className = 'message error';
+            messageDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + data.message;
+        }
+    })
+    .catch(error => {
+        messageDiv.className = 'message error';
+        messageDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> An error occurred. Please try again.';
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Vote - Secure Digital Voting System{% endblock %}
+
+{% block content %}
+<div class="verify-page">
+    <div class="container">
+        <div class="verify-container">
+            <div class="verify-header">
+                <h1><i class="fas fa-search-dollar"></i> Verify Your Vote</h1>
+                <p>Use your vote receipt to verify that your vote was recorded correctly on the blockchain</p>
+            </div>
+            
+            {% if receipt %}
+            <div class="your-receipt">
+                <h3><i class="fas fa-receipt"></i> Your Vote Receipt</h3>
+                <p class="receipt-display">{{ receipt }}</p>
+                <p class="receipt-hint">This is your unique vote receipt. You can use it to verify your vote at any time.</p>
+            </div>
+            {% endif %}
+            
+            <div class="verify-form-card">
+                <form id="verifyForm" class="verify-form">
+                    <div class="form-group">
+                        <label for="receipt">
+                            <i class="fas fa-receipt"></i> Vote Receipt
+                        </label>
+                        <input type="text" 
+                               id="receipt" 
+                               name="receipt" 
+                               placeholder="Enter your vote receipt code"
+                               value="{{ receipt or '' }}"
+                               required>
+                        <small class="form-hint">Enter the 64-character receipt code you received after voting</small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-search"></i> Verify Vote
+                    </button>
+                </form>
+                
+                <div id="verifyResult" class="verify-result"></div>
+            </div>
+            
+            <!-- How Verification Works -->
+            <div class="verify-info">
+                <h3><i class="fas fa-info-circle"></i> How Verification Works</h3>
+                <div class="info-steps">
+                    <div class="info-step">
+                        <div class="step-icon">
+                            <i class="fas fa-1"></i>
+                        </div>
+                        <div class="step-text">
+                            <h4>Get Your Receipt</h4>
+                            <p>After casting your vote, you'll receive a unique receipt code</p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-step">
+                        <div class="step-icon">
+                            <i class="fas fa-2"></i>
+                        </div>
+                        <div class="step-text">
+                            <h4>Enter Receipt</h4>
+                            <p>Enter your receipt code in the field above</p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-step">
+                        <div class="step-icon">
+                            <i class="fas fa-3"></i>
+                        </div>
+                        <div class="step-text">
+                            <h4>Verify</h4>
+                            <p>Your vote will be searched in the blockchain and confirmed</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Security Info -->
+            <div class="security-info">
+                <div class="security-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Your Privacy is Protected</h3>
+                    <p>Verification only confirms that <strong>a</strong> vote was cast, not <strong>who</strong> cast it. Your identity remains anonymous on the blockchain.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('verifyForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const receipt = document.getElementById('receipt').value.trim();
+    const resultDiv = document.getElementById('verifyResult');
+    
+    if (!receipt) {
+        resultDiv.innerHTML = '<div class="message error"><i class="fas fa-exclamation-circle"></i> Please enter a receipt code</div>';
+        return;
+    }
+    
+    resultDiv.innerHTML = '<div class="message info"><i class="fas fa-spinner fa-spin"></i> Verifying your vote...</div>';
+    
+    fetch('/verify', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            receipt: receipt
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'verified') {
+            resultDiv.innerHTML = `
+                <div class="verify-success">
+                    <div class="success-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3>✅ Vote Verified!</h3>
+                    <p>Your vote has been found on the blockchain.</p>
+                    <div class="verification-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Block Index:</span>
+                            <span class="detail-value">#${data.block_index}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Candidate:</span>
+                            <span class="detail-value">${data.candidate_name || data.candidate_id}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Timestamp:</span>
+                            <span class="detail-value">${new Date(data.timestamp).toLocaleString()}</span>
+                        </div>
+                    </div>
+                    <p class="security-note">
+                        <i class="fas fa-lock"></i> 
+                        This confirms your vote was recorded without revealing your identity.
+                    </p>
+                </div>
+            `;
+        } else {
+            resultDiv.innerHTML = `
+                <div class="verify-failure">
+                    <div class="failure-icon">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <h3>❌ Verification Failed</h3>
+                    <p>${data.message || 'The receipt code could not be found in the blockchain.'}</p>
+                    <p class="hint">Please check your receipt and try again, or contact support if the problem persists.</p>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        resultDiv.innerHTML = '<div class="message error"><i class="fas fa-exclamation-circle"></i> An error occurred. Please try again.</div>';
+    });
+});
+</script>
+{% endblock %}

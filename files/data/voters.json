@@ -1,0 +1,47 @@
+{
+  "ALICE01": {
+    "name": "Alice Kumar",
+    "voter_id": "ALICE01",
+    "password_hash": "db7b4675caee76515e12aea5322bca097fdecbea113b859a8dcd80175e96074c",
+    "salt": "fa02e2b5a73556f6407c7ae406b076a1",
+    "token": "aa4f6ff11d77c16b19d15f57b2ca201f8dc022adff6a62db6df15b27a9df364b",
+    "has_voted": true,
+    "registered_at": "2026-02-18T04:52:39.644280"
+  },
+  "BOB002": {
+    "name": "Bob Singh",
+    "voter_id": "BOB002",
+    "password_hash": "791b5ac8300a87fbd3455ccd7e0da147fd2d308d328ca062fa6a1bdecd4876bc",
+    "salt": "3794e22d56fdd020d476953e1c82b64b",
+    "token": "62b4b28cf8b6cbd9aee111dbdcf872668afd4180e2b6e076a423e012de232f04",
+    "has_voted": true,
+    "registered_at": "2026-02-18T04:52:39.734180"
+  },
+  "CAROL03": {
+    "name": "Carol Mehta",
+    "voter_id": "CAROL03",
+    "password_hash": "bf4762c970e96601399646c097f2119e94abc88519803340fb16e83689c8bf2b",
+    "salt": "63410e8b6e4664999a752ef0511392b0",
+    "token": "71b7c96500485a2fa11d5fedca9160b9074be46c66700636fd4f7fbd10a3de5a",
+    "has_voted": true,
+    "registered_at": "2026-02-18T04:52:39.931302"
+  },
+  "DAVID04": {
+    "name": "David Rao",
+    "voter_id": "DAVID04",
+    "password_hash": "41a4ee8dce5a09cdc9670056e4fe28e0ebed1b6acbe399772521d6172dfe05f6",
+    "salt": "f4f1e38c26ebb1f4c9f48cddb4ae0069",
+    "token": "a2a2a875fed003c6022a06d02094c91ee71227bba949b958ff3bffc31be83561",
+    "has_voted": true,
+    "registered_at": "2026-02-18T04:52:40.144398"
+  },
+  "EVE005": {
+    "name": "Eve Nair",
+    "voter_id": "EVE005",
+    "password_hash": "44ddfe6c0470e6893e4cad081e6ded63cbc1345fcfc9c4ef8da5f5193c6e83d5",
+    "salt": "e5bcf43c6e178d89311da81dab5871ab",
+    "token": "4715c9b1d5dc42bb0ef00c5e0df96701ea6b9ea1803b7a8c38c72133cd9bd294",
+    "has_voted": true,
+    "registered_at": "2026-02-18T04:52:40.374630"
+  }
+}

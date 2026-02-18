@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Cast Your Vote - Secure Digital Voting System{% endblock %}
+
+{% block content %}
+<div class="vote-page">
+    <div class="container">
+        {% if has_voted %}
+        <div class="already-voted">
+            <div class="already-voted-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2>You Have Already Voted</h2>
+            <p>You have already cast your vote in this election. Thank you for participating!</p>
+            <div class="receipt-info">
+                <h3><i class="fas fa-receipt"></i> Your Vote Receipt</h3>
+                <p class="receipt-code">{{ session.get('vote_receipt', 'N/A') }}</p>
+                <p class="receipt-hint">Save this receipt to verify your vote later</p>
+                <a href="{{ url_for('verify') }}" class="btn btn-secondary">
+                    <i class="fas fa-search"></i> Verify Your Vote
+                </a>
+            </div>
+        </div>
+        {% elif election.status != 'open' %}
+        <div class="election-closed">
+            <div class="election-closed-icon">
+                <i class="fas fa-lock"></i>
+            </div>
+            <h2>Election is Not Open</h2>
+            <p>{% if election.status == 'closed' %}
+                The election has ended. Results are now available.
+            {% else %}
+                The election is currently not open for voting. Please check back later.
+            {% endif %}</p>
+            {% if election.status == 'closed' %}
+            <a href="{{ url_for('results') }}" class="btn btn-primary">
+                <i class="fas fa-chart-bar"></i> View Results
+            </a>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="vote-container">
+            <div class="vote-header">
+                <h1><i class="fas fa-vote-yea"></i> Cast Your Vote</h1>
+                <p>Welcome, <strong>{{ voter_name }}</strong>! Select your preferred candidate below.</p>
+                <div class="election-info">
+                    <span class="badge badge-open"><i class="fas fa-circle"></i> Election Open</span>
+                    <span class="election-title">{{ election.title }}</span>
+                </div>
+            </div>
+            
+            {% if election.candidates %}
+            <div class="candidates-grid">
+                {% for candidate in election.candidates %}
+                <div class="candidate-vote-card" onclick="selectCandidate('{{ candidate.candidate_id }}')">
+                    <div class="candidate-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="candidate-details">
+                        <h3>{{ candidate.name }}</h3>
+                        <span class="party-badge">{{ candidate.party }}</span>
+                        {% if candidate.manifesto %}
+                        <p class="manifesto">{{ candidate.manifesto }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="candidate-select">
+                        <i class="fas fa-circle"></i>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="vote-action">
+                <button id="castVoteBtn" class="btn btn-primary btn-large" disabled>
+                    <i class="fas fa-check"></i> Cast Vote
+                </button>
+            </div>
+            
+            <div id="voteMessage" class="message"></div>
+            {% else %}
+            <div class="no-candidates">
+                <i class="fas fa-users-slash"></i>
+                <h3>No Candidates Available</h3>
+                <p>There are no candidates to vote for at this time.</p>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let selectedCandidateId = null;
+
+function selectCandidate(candidateId) {
+    selectedCandidateId = candidateId;
+    
+    // Remove selected class from all cards
+    document.querySelectorAll('.candidate-vote-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+    
+    // Add selected class to clicked card
+    event.currentTarget.classList.add('selected');
+    
+    // Enable vote button
+    document.getElementById('castVoteBtn').disabled = false;
+}
+
+document.getElementById('castVoteBtn').addEventListener('click', function() {
+    if (!selectedCandidateId) return;
+    
+    const btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Casting Vote...';
+    
+    fetch('/vote', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            candidate_id: selectedCandidateId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        const messageDiv = document.getElementById('voteMessage');
+        
+        if (data.status === 'success') {
+            messageDiv.className = 'message success';
+            messageDiv.innerHTML = `
+                <i class="fas fa-check-circle"></i> 
+                <strong>Vote Cast Successfully!</strong><br>
+                Your vote has been recorded on the blockchain.<br>
+                <small>Receipt: ${data.vote_receipt}</small>
+            `;
+            
+            setTimeout(() => {
+                window.location.href = '/verify';
+            }, 2000);
+        } else {
+            messageDiv.className = 'message error';
+            messageDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + data.message;
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-check"></i> Cast Vote';
+        }
+    })
+    .catch(error => {
+        const messageDiv = document.getElementById('voteMessage');
+        messageDiv.className = 'message error';
+        messageDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> An error occurred. Please try again.';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-check"></i> Cast Vote';
+    });
+});
+</script>
+{% endblock %}

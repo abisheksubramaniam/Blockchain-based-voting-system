@@ -1,0 +1,31 @@
+{
+  "title": "National Election 2024",
+  "description": "Vote for your preferred candidate",
+  "status": "closed",
+  "candidates": {
+    "18391DBE": {
+      "candidate_id": "18391DBE",
+      "name": "Priya Sharma",
+      "party": "Progressive Party",
+      "manifesto": "Education & healthcare for all",
+      "added_at": "2026-02-18T04:52:39.012665"
+    },
+    "DD7D9848": {
+      "candidate_id": "DD7D9848",
+      "name": "Rahul Verma",
+      "party": "National Front",
+      "manifesto": "Economic growth & infrastructure",
+      "added_at": "2026-02-18T04:52:39.184209"
+    },
+    "17FAA7D3": {
+      "candidate_id": "17FAA7D3",
+      "name": "Sunita Rao",
+      "party": "Green Alliance",
+      "manifesto": "Sustainability & clean energy",
+      "added_at": "2026-02-18T04:52:39.319965"
+    }
+  },
+  "created_at": "2026-02-18T04:52:38.664822",
+  "opened_at": "2026-02-18T04:52:39.496369",
+  "closed_at": "2026-02-18T04:52:41.507305"
+}

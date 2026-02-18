@@ -1,0 +1,64 @@
+{
+  "chain": [
+    {
+      "index": 0,
+      "timestamp": "2026-02-18T04:52:40.516824",
+      "voter_id_hash": "GENESIS",
+      "candidate_id": "GENESIS",
+      "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "vote_receipt": "GENESIS_RECEIPT",
+      "nonce": 136,
+      "hash": "0063a32676a6e27c60c471c9217ae18d011c6980156c44e7790eb10f1b181698"
+    },
+    {
+      "index": 1,
+      "timestamp": "2026-02-18T04:52:40.536647",
+      "voter_id_hash": "79210a1f624d2dcabb3c5d323613be47a7d9e466635ec033f05048b5bdf7f1d6",
+      "candidate_id": "18391DBE",
+      "previous_hash": "0063a32676a6e27c60c471c9217ae18d011c6980156c44e7790eb10f1b181698",
+      "vote_receipt": "3ce44253f909f2442712f208f4ae4d65c4b03d344b1070ee38edef6afc839792",
+      "nonce": 477,
+      "hash": "0039c883a7348928524cd43be17b2a2ac184c62fcd62fbe1a2f43ec14c25710b"
+    },
+    {
+      "index": 2,
+      "timestamp": "2026-02-18T04:52:40.636040",
+      "voter_id_hash": "622cf7589e4ea168ffdee0cba8d3c478bb3222db879fc3a22112677848c30243",
+      "candidate_id": "DD7D9848",
+      "previous_hash": "0039c883a7348928524cd43be17b2a2ac184c62fcd62fbe1a2f43ec14c25710b",
+      "vote_receipt": "e47febf8b7440ae0a009b0f3b19dbdf056b9544cad13eb52007b2a0a852a6f4d",
+      "nonce": 455,
+      "hash": "0010a52b0b7a6108214fd0b17fdb33e80cb9b4983a4559cf4c87171041458e19"
+    },
+    {
+      "index": 3,
+      "timestamp": "2026-02-18T04:52:40.824168",
+      "voter_id_hash": "5f3c1c0f6880a18e01094213610e06aee9634ccf3328ee179a3ec870396495ad",
+      "candidate_id": "18391DBE",
+      "previous_hash": "0010a52b0b7a6108214fd0b17fdb33e80cb9b4983a4559cf4c87171041458e19",
+      "vote_receipt": "2feee6a06dff8fc45ffab39bd22315d5926fa003d963b028bbe6c6d4bf8a17be",
+      "nonce": 223,
+      "hash": "00e5d23c9b7482b0eb1cdb02f7954a53a30421f29268ba6f87621c4f73df83b4"
+    },
+    {
+      "index": 4,
+      "timestamp": "2026-02-18T04:52:40.981855",
+      "voter_id_hash": "00cfbd68fde735ae39d440120a9eb275af7578d9a947cae8d744e3758c76e73c",
+      "candidate_id": "17FAA7D3",
+      "previous_hash": "00e5d23c9b7482b0eb1cdb02f7954a53a30421f29268ba6f87621c4f73df83b4",
+      "vote_receipt": "8606395566ea1d0a51df91d1b1befae6453f3c7c5252b309ec7768482c3a8b97",
+      "nonce": 27,
+      "hash": "0080e7263c54ef3f6b479ecb6d3fe9547bdcfb7432ab025cbec98a83041012d5"
+    },
+    {
+      "index": 5,
+      "timestamp": "2026-02-18T04:52:41.122949",
+      "voter_id_hash": "b0facfe8f7ea50a75d438b2f1c223ba6d3e73592557696057ff263ec76056b8c",
+      "candidate_id": "DD7D9848",
+      "previous_hash": "0080e7263c54ef3f6b479ecb6d3fe9547bdcfb7432ab025cbec98a83041012d5",
+      "vote_receipt": "894dbc6a7cb7a4f62fdaec553dfbc617c63a2d463a73e2b44685c1c760b887c5",
+      "nonce": 315,
+      "hash": "00673cf2c2bba605494a50063e313c3c033ba515b81455f757a1a659cf0e5cd6"
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Secure Digital Voting System{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-shield-alt"></i>
+                <span>Blockchain-Backed Security</span>
+            </div>
+            <h1>Secure Digital Voting System</h1>
+            <p class="hero-subtitle">Modern, transparent, and tamper-proof elections powered by blockchain technology</p>
+            
+            <div class="hero-actions">
+                {% if not session.get('voter_id') %}
+                    <a href="{{ url_for('register') }}" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Register to Vote
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-secondary">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('vote') }}" class="btn btn-primary">
+                        <i class="fas fa-vote-yea"></i> Cast Your Vote
+                    </a>
+                {% endif %}
+                <a href="{{ url_for('results') }}" class="btn btn-outline">
+                    <i class="fas fa-chart-bar"></i> View Results
+                </a>
+            </div>
+        </div>
+        
+        <div class="hero-visual">
+            <div class="blockchain-animation">
+                <div class="block block-1">
+                    <span>Block #1</span>
+                    <i class="fas fa-cube"></i>
+                </div>
+                <div class="chain-link">
+                    <i class="fas fa-link"></i>
+                </div>
+                <div class="block block-2">
+                    <span>Block #2</span>
+                    <i class="fas fa-cube"></i>
+                </div>
+                <div class="chain-link">
+                    <i class="fas fa-link"></i>
+                </div>
+                <div class="block block-3">
+                    <span>Block #3</span>
+                    <i class="fas fa-cube"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Election Status Section -->
+<section class="section election-status-section">
+    <div class="container">
+        <div class="section-header">
+            <h2><i class="fas fa-info-circle"></i> Election Status</h2>
+            <p>Current election information</p>
+        </div>
+        
+        <div class="status-cards">
+            <div class="status-card">
+                <div class="status-icon">
+                    <i class="fas fa-{% if election.status == 'open' %}check-circle success{% elif election.status == 'closed' %}times-circle closed{% else %}clock-circle pending{% endif %}"></i>
+                </div>
+                <div class="status-info">
+                    <h3>Election Status</h3>
+                    <p class="status-value {% if election.status == 'open' %}status-open{% elif election.status == 'closed' %}status-closed{% else %}status-pending{% endif %}">
+                        {{ election.status|upper }}
+                    </p>
+                </div>
+            </div>
+            
+            <div class="status-card">
+                <div class="status-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="status-info">
+                    <h3>Candidates</h3>
+                    <p class="status-value">{{ election.candidates|length }}</p>
+                </div>
+            </div>
+            
+            <div class="status-card">
+                <div class="status-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="status-info">
+                    <h3>Election Title</h3>
+                    <p class="status-value">{{ election.title }}</p>
+                </div>
+            </div>
+        </div>
+        
+        {% if election.candidates %}
+        <div class="candidates-preview">
+            <h3><i class="fas fa-user-tie"></i> Candidates</h3>
+            <div class="candidates-grid">
+                {% for candidate in election.candidates %}
+                <div class="candidate-card">
+                    <div class="candidate-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="candidate-info">
+                        <h4>{{ candidate.name }}</h4>
+                        <span class="party">{{ candidate.party }}</span>
+                        {% if candidate.manifesto %}
+                        <p class="manifesto">{{ candidate.manifesto }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="section features-section">
+    <div class="container">
+        <div class="section-header">
+            <h2><i class="fas fa-shield-alt"></i> Security Features</h2>
+            <p>How we keep your vote secure</p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-link"></i>
+                </div>
+                <h3>Blockchain Technology</h3>
+                <p>Every vote is recorded on an immutable blockchain that cannot be altered or deleted</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h3>Cryptographic Security</h3>
+                <p>SHA-256 hashing and HMAC tokens ensure your identity remains anonymous</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-user-secret"></i>
+                </div>
+                <h3>Voter Anonymity</h3>
+                <p>Your voter ID is hashed before storage, ensuring complete privacy</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-receipt"></i>
+                </div>
+                <h3>Vote Receipts</h3>
+                <p>Get a unique receipt to verify your vote was recorded correctly</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-search-dollar"></i>
+                </div>
+                <h3>Tamper Detection</h3>
+                <p>Any attempt to modify the blockchain is immediately detected</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-balance-scale"></i>
+                </div>
+                <h3>Proof of Work</h3>
+                <p>Mining mechanism ensures computational integrity of each vote</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="section how-it-works-section">
+    <div class="container">
+        <div class="section-header">
+            <h2><i class="fas fa-question-circle"></i> How It Works</h2>
+            <p>Simple steps to cast your vote</p>
+        </div>
+        
+        <div class="steps-container">
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Register</h3>
+                    <p>Create your voter account with a unique ID and secure password</p>
+                </div>
+            </div>
+            
+            <div class="step-connector"></div>
+            
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>Login</h3>
+                    <p>Sign in with your credentials when the election is open</p>
+                </div>
+            </div>
+            
+            <div class="step-connector"></div>
+            
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Vote</h3>
+                    <p>Choose your preferred candidate and submit your vote</p>
+                </div>
+            </div>
+            
+            <div class="step-connector"></div>
+            
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h3>Verify</h3>
+                    <p>Use your receipt to verify your vote on the blockchain</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
